@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111620">
+<title>弹球占地 · PvE</title>
+<link rel="stylesheet" href="arena.css">
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.8" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.8" rx="3.5" ry="2.8"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q6 7 0 14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.3 10a8.5 8.5 0 1 1 .4 5"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M3 5l6 7-6 7h5l6-7-6-7zm9 0 6 7-6 7h5l6-7-6-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pierce" viewBox="0 0 24 24"><path d="M4 20 20 4m-8 0h8v8M3 14l5-5m2 12 5-5" stroke-width="2.4"/></symbol>
+  <symbol id="i-growth" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1 3 14h8l-1 9 11-13h-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24"><path d="M5 14a8 8 0 1 1 14 0l-2 2v4H7v-4zM10 20v-3m4 3v-3"/><path d="m8 10 2 1m6-1-2 1" stroke-width="3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.4"/></symbol>
+</svg>
+<section id="home" aria-label="主菜单">
+  <div class="home-inner">
+    <div class="crest" aria-hidden="true"><i></i><i></i></div>
+    <h2>弹球<span>占地</span></h2>
+    <p>你是红方 · 击破对方方块，扩张领地</p>
+    <div id="players"><button id="twoP" aria-pressed="true">2 人 · 单挑</button><button id="threeP" aria-pressed="false">3 人 · 混战</button></div>
+    <button id="resumeMatch" hidden>继续上局</button>
+    <button id="solo"><i></i><span>单球模式<small>每方 1 球</small></span></button>
+    <button id="duo"><i></i><span>双球模式<small>每方 2 球 · 共享强化</small></span></button>
+    <button id="trio"><i></i><span>三球模式<small>每方 3 球 · 共享强化</small></span></button>
+  </div>
+</section>
+<main id="arena" inert>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 34" aria-hidden="true"><path fill="#ff5365" d="M0 11 23 1 10 14zM0 22l15-8 5 6z"/><path fill="#429aff" d="m5 32 16-13 10 6z"/><circle cx="28" cy="13" r="12" fill="#f5f8ff"/><path d="M21 13q1-6 7-7" fill="none" stroke="#3c82de" stroke-width="3" stroke-linecap="round"/></svg>
+      <h1 id="modeTitle">弹球占地</h1><small>PvE</small>
+    </div>
+    <nav aria-label="对局操作">
+      <button id="backHome" title="主菜单" aria-label="主菜单"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg></button>
+      <button id="music" title="音乐开" aria-label="音乐开" aria-pressed="true"><svg><use href="#i-music"/></svg></button>
+      <button id="sfx" title="音效开" aria-label="音效开" aria-pressed="true"><svg><use href="#i-sound"/></svg></button>
+      <button id="reset" title="重新开局" aria-label="重新开局"><svg><use href="#i-reset"/></svg></button>
+    </nav>
+  </header>
+  <section id="scores" aria-label="领地比分">
+    <div class="matchup">
+      <div class="team red">
+        <svg class="avatar" viewBox="0 0 52 52" aria-hidden="true">
+          <path fill="#8a263e" d="M7 7 24 1l20 6 5 20q-3 15-23 23Q7 43 4 27Z"/>
+          <path fill="#f34c5e" d="M6 6 24 1l20 5 4 19q-3 13-22 21Q8 39 5 25Z"/>
+          <path fill="#ff94a0" d="m6 6 18-5 20 5 1 4-21-5-18 5Z"/>
+          <path fill="#272036" d="M11 19q15-6 32-2v11q-13 9-31 2Z"/>
+          <path fill="#fff5e9" d="m16 21 10 3-1 3h-6zm23-1-8 4 1 3 5-1Z"/>
+          <path fill="#ffb0af" d="m20 34 12-1-6 5Z"/>
+        </svg>
+        <div><div class="name">你 <small id="redLevel"></small></div><b id="playerScore">320</b></div>
+      </div>
+      <div class="clock"><strong id="status">00:00</strong><span id="phase">等待发球</span></div>
+      <div class="team green" id="greenTeam" hidden><div><div class="name">绿方 <small id="greenLevel"></small></div><b id="greenScore"></b></div></div>
+      <div class="team blue">
+        <svg class="avatar" viewBox="0 0 52 52" aria-hidden="true">
+          <path d="M26 13V5" stroke="#81bfff" stroke-width="3"/><circle fill="#94e7ff" cx="26" cy="5" r="4"/>
+          <rect fill="#18529a" x="1" y="20" width="50" height="15" rx="5"/>
+          <rect fill="#1955a0" x="6" y="13" width="40" height="33" rx="11"/>
+          <rect fill="#3d9dff" x="6" y="10" width="40" height="32" rx="11"/>
+          <path d="M12 15q3-4 10-3h8" stroke="#99dfff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="10" y="18" width="31" height="17" rx="7" fill="#112849"/>
+          <path stroke="#8defff" stroke-width="4" stroke-linecap="round" d="M18 24v5m13-5v5"/>
+        </svg>
+        <div><div class="name"><small id="blueLevel"></small> 电脑</div><b id="cpuScore">320</b></div>
+      </div>
+    </div>
+    <div class="split"><div id="redShare"></div><div id="greenShare" hidden></div><div id="blueShare" hidden></div></div>
+  </section>
+  <div id="field">
+    <canvas width="960" height="600" aria-label="弹球占地棋盘"></canvas>
+  <div id="effects" hidden><span id="redEffect"></span><span id="greenEffect"></span><span id="blueEffect"></span></div>
+    <div id="notice" hidden><small id="noticeTitle"></small><strong id="noticeText"></strong><span id="noticeDetail"></span></div>
+  </div>
+  <section id="deck">
+    <div class="meters">
+      <div class="energy"><svg><use href="#i-bolt"/></svg><span id="energyLabel">升级能量</span><progress id="bar" aria-label="玩家升级能量"></progress><b id="charge"></b></div>
+      <button id="details" aria-label="查看双方属性和斩杀规则" aria-expanded="false" aria-controls="detailsPanel">
+        <svg><use href="#i-danger"/></svg><span id="danger"></span><svg><use href="#i-info"/></svg>
+      </button>
+    </div>
+    <div id="slot">
+      <div id="stats"></div>
+      <div id="pick" hidden><div id="options" aria-label="选择强化"></div></div>
+    </div>
+    <button id="play"><i aria-hidden="true"></i><span id="playText">发球开战</span></button>
+  </section>
+
+  <aside id="detailsPanel" hidden>
+    <div class="panelHead">对局数据<button id="closePanel" aria-label="关闭详情">×</button></div>
+    <div id="comparison"></div>
+    <p>撞到对方方块即可占领，每格获得 1 点能量。能量满后点选强化，比赛继续进行。累计选择穿透 3 次升 1 级，上限 5 级。</p>
+    <p>斩杀线前 3 分钟每 4 秒上升 1 格，之后加快。连续 5 秒不高于斩杀线即出局，抢回到线以上就重置计时。三人局出局方余地变灰，可重新占领，最后存活的一方获胜。</p>
+  </aside>
+  <audio id="track" src="sfx-review/music-soft.wav" loop preload="none"></audio>
+</main>
+<script src="game.js"></script>
+<script src="sfx-bank.js"></script>
+<script src="game-audio.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
+
+
+
